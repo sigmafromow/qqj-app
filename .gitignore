@@ -16,6 +16,7 @@ data/
 dist/
 client/dist/
 server/dist/
+*.tsbuildinfo
 
 # Logs & OS files
 *.log
