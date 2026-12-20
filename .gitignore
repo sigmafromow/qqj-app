@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Environment variables (NEVER commit real passwords or personal secrets)
+.env
+.env.local
+.env.*.local
+
+# Local runtime data (SQLite DB, uploaded photos, custom games data)
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Build outputs
+dist/
+client/dist/
+server/dist/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
