@@ -53,3 +53,17 @@ export interface StaticGame {
   url: string;
   source: 'static';
 }
+
+export type CsvImportMode = 'replace' | 'merge';
+
+export interface CsvImportResult {
+  ok: boolean;
+  mode: CsvImportMode;
+  imported: {
+    settings: number;
+    wishlist_items: number;
+    photos: number;
+    game_scores: number;
+  };
+  settings: SiteSettings;
+}

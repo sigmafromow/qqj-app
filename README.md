@@ -7,7 +7,7 @@ A lightweight, password-protected web app for two, designed to run on a small **
 - **Password-Protected Access**: Uses environment variables (`SITE_PASSWORD` and a separate `ADMIN_PASSWORD`) with timing-safe verification, rate-limited login endpoints, and signed `HttpOnly` session cookies.
 - **Things I want to buy** *(soft pink)*: Shared wishlist with optional links, prices, notes, partner tags, bought/to-buy filters, and check-off support.
 - **Photo of the day** *(light blue)*: Drag-and-drop photo uploads with captions, 24-hour display window (configurable in Admin), live countdown, full-size lightbox, and authenticated image serving. Expired photos stay safely archived in Admin.
-- **Admin Panel**: Protected by `ADMIN_PASSWORD`. Customize site title, subtitle, partner names, photo duration, and games tab visibility (stored in SQLite, never in code). Includes a Photo Archive (resurface, archive, or permanently delete) and one-click JSON backup export.
+- **Admin Panel**: Protected by `ADMIN_PASSWORD`. Customize site title, subtitle, partner names, photo duration, and games tab visibility (stored in SQLite, never in code). Includes a Photo Archive (resurface, archive, or permanently delete), one-click CSV & JSON database export, and CSV re-upload/restore.
 - **Ready for Future Browser Games**:
   - **React / Canvas games**: Register components in `client/src/games/registry.ts`.
   - **Standalone HTML5 / Phaser / Godot web exports**: Drop any game into `data/games/<slug>/index.html` (with optional `game.json`) on the server—automatically discovered and served behind your password wall at `/games/<slug>/`.
@@ -119,5 +119,7 @@ yourdomain.com {
 ```
 Caddy automatically obtains and renews Let's Encrypt HTTPS certificates.
 
-### 6. Backups
-All persistent data lives inside `data/` (`data/app.db` and `data/uploads/`). You can back up that folder with Lightsail automatic snapshots or download a JSON backup anytime from the **Admin** panel.
+### 6. Backups & Resetting Data
+All persistent data lives inside `data/` (`data/app.db` and `data/uploads/`).
+- **CSV / JSON Export & Restore**: From the **Admin → Data & Backups** tab, you can download the SQLite database as a `.csv` (or `.json`) file, and re-upload a `.csv` file later in either **Replace** (clean restore) or **Merge** mode.
+- **Reset Script (Lightsail)**: Run `./scripts/reset-data.sh` on the server to stop `qqj-app` and wipe `data/app.db*` and `data/uploads/` (pass `--restart` to start the service back up immediately).

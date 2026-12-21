@@ -1,10 +1,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { Router } from 'express';
+import multer from 'multer';
 import { STATIC_GAMES_DIR, UPLOADS_DIR } from '../config.js';
 import { db, getAllSettings, updateSettings } from '../db.js';
 import { requireAdminAuth } from '../auth.js';
+import { exportDatabaseToCsv, importDatabaseFromCsv, type CsvImportMode } from '../csv.js';
 import { serializePhoto, type PhotoRow } from './photos.js';
+
+const csvUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5 MB
+  },
+});
 
 export const adminRouter = Router();
 adminRouter.use(requireAdminAuth);
@@ -182,4 +191,46 @@ adminRouter.get('/export', (_req, res) => {
     `attachment; filename="qqj-backup-${new Date().toISOString().slice(0, 10)}.json"`,
   );
   res.send(JSON.stringify(payload, null, 2));
+});
+
+adminRouter.get('/export/csv', (_req, res) => {
+  const csv = exportDatabaseToCsv();
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader(
+    'Content-Disposition',
+    `attachment; filename="qqj-backup-${new Date().toISOString().slice(0, 10)}.csv"`,
+  );
+  res.send(csv);
+});
+
+adminRouter.post('/import/csv', (req, res) => {
+  csvUpload.single('file')(req, res, (uploadErr) => {
+    if (uploadErr) {
+      res.status(400).json({ error: uploadErr.message || 'CSV upload failed' });
+      return;
+    }
+
+    const csvText = req.file
+      ? req.file.buffer.toString('utf8')
+      : typeof req.body?.csv === 'string'
+        ? req.body.csv
+        : '';
+
+    if (!csvText.trim()) {
+      res.status(400).json({ error: 'Please select a non-empty CSV file to upload' });
+      return;
+    }
+
+    const rawMode = req.body?.mode;
+    const mode: CsvImportMode = rawMode === 'merge' ? 'merge' : 'replace';
+
+    try {
+      const summary = importDatabaseFromCsv(csvText, mode);
+      res.json({ ok: true, ...summary });
+    } catch (err) {
+      res.status(400).json({
+        error: err instanceof Error ? err.message : 'Failed to import CSV file',
+      });
+    }
+  });
 });

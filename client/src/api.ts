@@ -1,6 +1,8 @@
 import type {
   AdminStats,
   AuthStatus,
+  CsvImportMode,
+  CsvImportResult,
   PhotoItem,
   SiteSettings,
   StaticGame,
@@ -113,4 +115,13 @@ export const api = {
   clearBoughtItems: () =>
     request<{ deleted: number }>('/api/admin/wishlist/bought', { method: 'DELETE' }),
   getAdminStats: () => request<AdminStats>('/api/admin/stats'),
+  importCsvBackup: (file: File, mode: CsvImportMode) => {
+    const form = new FormData();
+    form.append('file', file);
+    form.append('mode', mode);
+    return request<CsvImportResult>('/api/admin/import/csv', {
+      method: 'POST',
+      body: form,
+    });
+  },
 };

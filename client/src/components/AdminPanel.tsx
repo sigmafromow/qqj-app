@@ -1,7 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   Archive,
   Download,
+  FileSpreadsheet,
   Lock,
   LogOut,
   RotateCcw,
@@ -9,9 +10,10 @@ import {
   Settings,
   ShieldCheck,
   Trash2,
+  Upload,
 } from 'lucide-react';
 import { api } from '../api';
-import type { AdminStats, PhotoItem, SiteSettings } from '../types';
+import type { AdminStats, CsvImportMode, PhotoItem, SiteSettings } from '../types';
 
 interface AdminPanelProps {
   isAdmin: boolean;
@@ -46,6 +48,10 @@ export function AdminPanel({
 
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [stats, setStats] = useState<AdminStats | null>(null);
+  const [csvFile, setCsvFile] = useState<File | null>(null);
+  const [csvMode, setCsvMode] = useState<CsvImportMode>('replace');
+  const [importingCsv, setImportingCsv] = useState(false);
+  const csvInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     setFormSettings(settings);
@@ -144,6 +150,41 @@ export function AdminPanel({
       void loadAdminData();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not clear items');
+    }
+  }
+
+  async function handleImportCsv(e: FormEvent) {
+    e.preventDefault();
+    if (!csvFile) return;
+
+    if (
+      csvMode === 'replace' &&
+      !window.confirm(
+        'Replace current database rows with the uploaded CSV? Make sure you downloaded a backup first if needed.',
+      )
+    ) {
+      return;
+    }
+
+    setMessage(null);
+    setError(null);
+    setImportingCsv(true);
+    try {
+      const result = await api.importCsvBackup(csvFile, csvMode);
+      onSettingsUpdated(result.settings);
+      setCsvFile(null);
+      if (csvInputRef.current) {
+        csvInputRef.current.value = '';
+      }
+      await loadAdminData();
+      const counts = result.imported;
+      setMessage(
+        `CSV imported (${result.mode}): ${counts.settings} setting(s), ${counts.wishlist_items} wishlist item(s), ${counts.photos} photo record(s), ${counts.game_scores} game score(s).`,
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to import CSV');
+    } finally {
+      setImportingCsv(false);
     }
   }
 
@@ -452,19 +493,84 @@ export function AdminPanel({
       )}
 
       {tab === 'data' && (
-        <div className="card-form">
-          <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-            Export a JSON snapshot of your settings, wishlist items, photo metadata, and game scores,
-            or tidy up completed wishlist items.
-          </p>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <a href="/api/admin/export" className="btn btn-dark" style={{ textDecoration: 'none' }}>
-              <Download size={16} /> Download JSON Backup
-            </a>
-            <button type="button" className="btn btn-danger-soft" onClick={handleClearBought}>
-              <Trash2 size={16} /> Clear Bought Wishlist Items
-            </button>
+        <div>
+          <div className="card-form">
+            <h3 style={{ fontSize: '1rem' }}>Export Database Backups</h3>
+            <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+              Export all SQLite tables (settings, wishlist items, photo metadata, and game scores)
+              as a CSV or JSON file, or tidy up completed wishlist items.
+            </p>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <a
+                href="/api/admin/export/csv"
+                className="btn btn-dark"
+                style={{ textDecoration: 'none' }}
+              >
+                <FileSpreadsheet size={16} /> Download CSV Backup
+              </a>
+              <a
+                href="/api/admin/export"
+                className="btn btn-soft"
+                style={{ textDecoration: 'none' }}
+              >
+                <Download size={16} /> Download JSON Backup
+              </a>
+              <button type="button" className="btn btn-danger-soft" onClick={handleClearBought}>
+                <Trash2 size={16} /> Clear Bought Wishlist Items
+              </button>
+            </div>
           </div>
+
+          <form className="card-form" onSubmit={handleImportCsv}>
+            <h3 style={{ fontSize: '1rem' }}>Restore / Upload CSV into SQLite</h3>
+            <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-muted)' }}>
+              Upload a previously exported <code>.csv</code> backup (or a single-table CSV) to
+              populate SQLite. Note: CSV files store database rows only, not raw image files in{' '}
+              <code>data/uploads/</code>.
+            </p>
+
+            <div className="input-row">
+              <div>
+                <label className="field-label" htmlFor="csv_backup_file">
+                  CSV File
+                </label>
+                <input
+                  ref={csvInputRef}
+                  id="csv_backup_file"
+                  type="file"
+                  accept=".csv,text/csv"
+                  className="input"
+                  onChange={(e) => setCsvFile(e.target.files?.[0] ?? null)}
+                />
+              </div>
+
+              <div>
+                <label className="field-label" htmlFor="csv_import_mode">
+                  Import Mode
+                </label>
+                <select
+                  id="csv_import_mode"
+                  className="select"
+                  value={csvMode}
+                  onChange={(e) => setCsvMode(e.target.value as CsvImportMode)}
+                >
+                  <option value="replace">Replace existing rows (clean restore)</option>
+                  <option value="merge">Merge / update existing rows</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <button
+                type="submit"
+                className="btn btn-dark"
+                disabled={!csvFile || importingCsv}
+              >
+                <Upload size={16} />
+                {importingCsv ? 'Importing CSV...' : 'Upload & Import CSV'}
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </section>
