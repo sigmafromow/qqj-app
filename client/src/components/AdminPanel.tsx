@@ -4,7 +4,6 @@ import {
   Download,
   FileSpreadsheet,
   Lock,
-  LogOut,
   RotateCcw,
   Save,
   Settings,
@@ -14,6 +13,7 @@ import {
 } from 'lucide-react';
 import { api } from '../api';
 import type { AdminStats, CsvImportMode, PhotoItem, SiteSettings } from '../types';
+import { FloatingCloudSvg, PastelStarSvg, SparkleSvg } from './KawaiiArt';
 
 interface AdminPanelProps {
   isAdmin: boolean;
@@ -190,389 +190,411 @@ export function AdminPanel({
 
   if (!isAdmin) {
     return (
-      <section className="panel panel-admin" style={{ maxWidth: 440, margin: '24px auto' }}>
-        <div style={{ textAlign: 'center', marginBottom: 18 }}>
-          <div className="gate-icon">
-            <Lock size={24} />
+      <section className="kawaii-card kawaii-card-blue" style={{ maxWidth: 460, margin: '8px auto' }}>
+        <div className="kawaii-card-banner banner-blue">
+          <div className="panel-title-wrap">
+            <div className="panel-badge badge-blue" style={{ color: '#2b679b' }}>
+              <Lock size={21} strokeWidth={2.3} />
+            </div>
+            <div>
+              <h2 className="panel-title">Admin Access</h2>
+              <p className="panel-subtitle">Unlock settings, photo archive &amp; backups</p>
+            </div>
           </div>
-          <h2>Admin Access</h2>
-          <p className="panel-subtitle">
-            Enter the admin password to customize personal settings, manage the photo archive, or
-            export data.
-          </p>
+
+          <div className="banner-decor" aria-hidden="true">
+            <FloatingCloudSvg className="banner-blue-cloud-top" />
+            <PastelStarSvg color="yellow" className="banner-blue-star" />
+            <SparkleSvg color="#ffffff" className="banner-blue-sparkle-1" />
+          </div>
         </div>
 
-        <form className="gate-form" onSubmit={handleAdminLogin}>
-          <input
-            type="password"
-            className="input"
-            placeholder="Admin password..."
-            value={adminPassword}
-            onChange={(e) => setAdminPassword(e.target.value)}
-            autoFocus
-            required
-          />
-          {loginError && <div className="error-banner">{loginError}</div>}
-          <button type="submit" className="btn btn-dark" disabled={loggingIn || !adminPassword}>
-            {loggingIn ? 'Checking...' : 'Unlock Admin'}
-          </button>
-        </form>
+        <div className="kawaii-card-body">
+          <form className="gate-form" onSubmit={handleAdminLogin}>
+            <input
+              type="password"
+              className="input input-blue"
+              placeholder="Admin password..."
+              value={adminPassword}
+              onChange={(e) => setAdminPassword(e.target.value)}
+              autoFocus
+              required
+            />
+            {loginError && <div className="error-banner">{loginError}</div>}
+            <button type="submit" className="btn btn-blue" disabled={loggingIn}>
+              {loggingIn ? 'Checking...' : 'Unlock Admin'}
+            </button>
+          </form>
+        </div>
       </section>
     );
   }
 
   return (
-    <section className="panel panel-admin">
-      <div className="panel-header">
+    <section className="kawaii-card kawaii-card-blue">
+      <div className="kawaii-card-banner banner-blue">
         <div className="panel-title-wrap">
-          <div
-            className="panel-badge"
-            style={{ background: 'var(--mint-bg)', color: 'var(--mint-accent)' }}
-          >
-            <ShieldCheck size={20} />
+          <div className="panel-badge badge-blue" style={{ color: '#2b679b' }}>
+            <ShieldCheck size={22} strokeWidth={2.2} />
           </div>
           <div>
-            <h2>Admin Panel</h2>
+            <h2 className="panel-title">Admin Panel</h2>
             <p className="panel-subtitle">
               All personal names and settings live in SQLite — never in the public repo.
             </p>
           </div>
         </div>
 
-        <button type="button" className="icon-btn" onClick={handleAdminLogout}>
-          <LogOut size={15} /> Lock Admin
+        <button
+          type="button"
+          className="nav-pill nav-pill-home"
+          style={{ position: 'relative', zIndex: 2 }}
+          onClick={handleAdminLogout}
+        >
+          <Lock size={14} /> Lock Admin
         </button>
       </div>
 
-      {stats && (
-        <div className="stat-grid">
-          <div className="stat-card">
-            <div className="stat-label">Wishlist Items</div>
-            <div className="stat-value">
-              {stats.wishlist_total - stats.wishlist_bought} active / {stats.wishlist_bought} bought
+      <div className="kawaii-card-body">
+        {stats && (
+          <div className="stat-grid">
+            <div className="stat-card">
+              <div className="stat-label">Wishlist Items</div>
+              <div className="stat-value">
+                {stats.wishlist_total - stats.wishlist_bought} active / {stats.wishlist_bought}{' '}
+                bought
+              </div>
+            </div>
+            <div className="stat-card">
+              <div className="stat-label">Photos</div>
+              <div className="stat-value">
+                {stats.photos_active} today / {stats.photos_total} total
+              </div>
+            </div>
+            <div className="stat-card">
+              <div className="stat-label">Photo Storage</div>
+              <div className="stat-value">{formatBytes(stats.storage_bytes)}</div>
+            </div>
+            <div className="stat-card">
+              <div className="stat-label">Static Games</div>
+              <div className="stat-value">{stats.static_games_count}</div>
             </div>
           </div>
-          <div className="stat-card">
-            <div className="stat-label">Photos</div>
-            <div className="stat-value">
-              {stats.photos_active} today / {stats.photos_total} total
-            </div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-label">Photo Storage</div>
-            <div className="stat-value">{formatBytes(stats.storage_bytes)}</div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-label">Static Games</div>
-            <div className="stat-value">{stats.static_games_count}</div>
-          </div>
+        )}
+
+        <div className="admin-tabs">
+          <button
+            type="button"
+            className={`filter-pill ${tab === 'settings' ? 'active' : ''}`}
+            onClick={() => {
+              setTab('settings');
+              setMessage(null);
+              setError(null);
+            }}
+          >
+            <Settings size={14} /> Site Settings
+          </button>
+          <button
+            type="button"
+            className={`filter-pill ${tab === 'photos' ? 'active' : ''}`}
+            onClick={() => {
+              setTab('photos');
+              setMessage(null);
+              setError(null);
+            }}
+          >
+            <Archive size={14} /> Photo Archive ({photos.length})
+          </button>
+          <button
+            type="button"
+            className={`filter-pill ${tab === 'data' ? 'active' : ''}`}
+            onClick={() => {
+              setTab('data');
+              setMessage(null);
+              setError(null);
+            }}
+          >
+            <Download size={14} /> Data &amp; Backups
+          </button>
         </div>
-      )}
 
-      <div className="admin-tabs">
-        <button
-          type="button"
-          className={`nav-pill ${tab === 'settings' ? 'active' : ''}`}
-          onClick={() => {
-            setTab('settings');
-            setMessage(null);
-            setError(null);
-          }}
-        >
-          <Settings size={15} /> Site Settings
-        </button>
-        <button
-          type="button"
-          className={`nav-pill ${tab === 'photos' ? 'active' : ''}`}
-          onClick={() => {
-            setTab('photos');
-            setMessage(null);
-            setError(null);
-          }}
-        >
-          <Archive size={15} /> Photo Archive ({photos.length})
-        </button>
-        <button
-          type="button"
-          className={`nav-pill ${tab === 'data' ? 'active' : ''}`}
-          onClick={() => {
-            setTab('data');
-            setMessage(null);
-            setError(null);
-          }}
-        >
-          <Download size={15} /> Data &amp; Backups
-        </button>
-      </div>
-
-      {message && (
-        <div className="success-banner" style={{ marginBottom: 14 }}>
-          {message}
-        </div>
-      )}
-      {error && (
-        <div className="error-banner" style={{ marginBottom: 14 }}>
-          {error}
-        </div>
-      )}
-
-      {tab === 'settings' && (
-        <form className="card-form" onSubmit={handleSaveSettings}>
-          <div className="input-row">
-            <div>
-              <label className="field-label" htmlFor="site_title">
-                Site Title
-              </label>
-              <input
-                id="site_title"
-                className="input"
-                value={formSettings.site_title}
-                onChange={(e) =>
-                  setFormSettings((s) => ({ ...s, site_title: e.target.value }))
-                }
-              />
-            </div>
-            <div>
-              <label className="field-label" htmlFor="site_subtitle">
-                Site Subtitle
-              </label>
-              <input
-                id="site_subtitle"
-                className="input"
-                value={formSettings.site_subtitle}
-                onChange={(e) =>
-                  setFormSettings((s) => ({ ...s, site_subtitle: e.target.value }))
-                }
-              />
-            </div>
+        {message && (
+          <div className="success-banner" style={{ marginBottom: 14 }}>
+            {message}
           </div>
-
-          <div className="input-row">
-            <div>
-              <label className="field-label" htmlFor="partner_1_name">
-                Partner 1 Name
-              </label>
-              <input
-                id="partner_1_name"
-                className="input"
-                value={formSettings.partner_1_name}
-                onChange={(e) =>
-                  setFormSettings((s) => ({ ...s, partner_1_name: e.target.value }))
-                }
-              />
-            </div>
-            <div>
-              <label className="field-label" htmlFor="partner_2_name">
-                Partner 2 Name
-              </label>
-              <input
-                id="partner_2_name"
-                className="input"
-                value={formSettings.partner_2_name}
-                onChange={(e) =>
-                  setFormSettings((s) => ({ ...s, partner_2_name: e.target.value }))
-                }
-              />
-            </div>
+        )}
+        {error && (
+          <div className="error-banner" style={{ marginBottom: 14 }}>
+            {error}
           </div>
+        )}
 
-          <div className="input-row">
-            <div>
-              <label className="field-label" htmlFor="photo_ttl_hours">
-                Photo Display Duration (hours)
-              </label>
-              <input
-                id="photo_ttl_hours"
-                type="number"
-                min={1}
-                max={168}
-                className="input"
-                value={formSettings.photo_ttl_hours}
-                onChange={(e) =>
-                  setFormSettings((s) => ({ ...s, photo_ttl_hours: e.target.value }))
-                }
-              />
+        {tab === 'settings' && (
+          <form className="admin-subcard" onSubmit={handleSaveSettings}>
+            <div className="input-row">
+              <div>
+                <label className="field-label" htmlFor="site_title">
+                  Site Title
+                </label>
+                <input
+                  id="site_title"
+                  className="input input-blue"
+                  value={formSettings.site_title}
+                  onChange={(e) =>
+                    setFormSettings((s) => ({ ...s, site_title: e.target.value }))
+                  }
+                />
+              </div>
+              <div>
+                <label className="field-label" htmlFor="site_subtitle">
+                  Site Subtitle
+                </label>
+                <input
+                  id="site_subtitle"
+                  className="input input-blue"
+                  value={formSettings.site_subtitle}
+                  onChange={(e) =>
+                    setFormSettings((s) => ({ ...s, site_subtitle: e.target.value }))
+                  }
+                />
+              </div>
             </div>
-            <div>
-              <label className="field-label" htmlFor="games_enabled">
-                Show Games Tab
-              </label>
-              <select
-                id="games_enabled"
-                className="select"
-                value={formSettings.games_enabled}
-                onChange={(e) =>
-                  setFormSettings((s) => ({ ...s, games_enabled: e.target.value }))
-                }
-              >
-                <option value="true">Visible</option>
-                <option value="false">Hidden</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <button type="submit" className="btn btn-dark" disabled={savingSettings}>
-              <Save size={16} />
-              {savingSettings ? 'Saving...' : 'Save Settings'}
-            </button>
-          </div>
-        </form>
-      )}
-
-      {tab === 'photos' && (
-        <div>
-          {photos.length === 0 ? (
-            <div className="empty-state">No photos have been uploaded yet.</div>
-          ) : (
-            <div className="photo-grid">
-              {photos.map((photo) => (
-                <article key={photo.id} className="photo-card">
-                  <div className="photo-thumb-btn" style={{ cursor: 'default' }}>
-                    <img
-                      src={photo.image_url}
-                      alt={photo.caption || 'Archived photo'}
-                      className="photo-thumb"
-                      loading="lazy"
-                    />
-                  </div>
-                  <div className="photo-card-body">
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 6,
-                      }}
-                    >
-                      <span className={`status-badge status-${photo.status}`}>{photo.status}</span>
-                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                        {new Date(photo.uploaded_at).toLocaleDateString()}
-                      </span>
-                    </div>
-
-                    {photo.caption && <p className="photo-caption">{photo.caption}</p>}
-                    {photo.uploaded_by && (
-                      <span className="author-tag" style={{ alignSelf: 'flex-start' }}>
-                        {photo.uploaded_by}
-                      </span>
-                    )}
-
-                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
-                      <button
-                        type="button"
-                        className="btn btn-soft btn-sm"
-                        onClick={() => handleExtendPhoto(photo.id)}
-                        title="Show on today's feed for another 24 hours"
-                      >
-                        <RotateCcw size={13} /> Resurface
-                      </button>
-                      {photo.status === 'active' && (
-                        <button
-                          type="button"
-                          className="btn btn-soft btn-sm"
-                          onClick={() => handleArchivePhoto(photo.id)}
-                        >
-                          <Archive size={13} /> Archive
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        className="btn btn-danger-soft btn-sm"
-                        onClick={() => handleDeletePhoto(photo.id)}
-                      >
-                        <Trash2 size={13} /> Delete
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {tab === 'data' && (
-        <div>
-          <div className="card-form">
-            <h3 style={{ fontSize: '1rem' }}>Export Database Backups</h3>
-            <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-              Export all SQLite tables (settings, wishlist items, photo metadata, and game scores)
-              as a CSV or JSON file, or tidy up completed wishlist items.
-            </p>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              <a
-                href="/api/admin/export/csv"
-                className="btn btn-dark"
-                style={{ textDecoration: 'none' }}
-              >
-                <FileSpreadsheet size={16} /> Download CSV Backup
-              </a>
-              <a
-                href="/api/admin/export"
-                className="btn btn-soft"
-                style={{ textDecoration: 'none' }}
-              >
-                <Download size={16} /> Download JSON Backup
-              </a>
-              <button type="button" className="btn btn-danger-soft" onClick={handleClearBought}>
-                <Trash2 size={16} /> Clear Bought Wishlist Items
-              </button>
-            </div>
-          </div>
-
-          <form className="card-form" onSubmit={handleImportCsv}>
-            <h3 style={{ fontSize: '1rem' }}>Restore / Upload CSV into SQLite</h3>
-            <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-muted)' }}>
-              Upload a previously exported <code>.csv</code> backup (or a single-table CSV) to
-              populate SQLite. Note: CSV files store database rows only, not raw image files in{' '}
-              <code>data/uploads/</code>.
-            </p>
 
             <div className="input-row">
               <div>
-                <label className="field-label" htmlFor="csv_backup_file">
-                  CSV File
+                <label className="field-label" htmlFor="partner_1_name">
+                  Partner 1 Name
                 </label>
                 <input
-                  ref={csvInputRef}
-                  id="csv_backup_file"
-                  type="file"
-                  accept=".csv,text/csv"
-                  className="input"
-                  onChange={(e) => setCsvFile(e.target.files?.[0] ?? null)}
+                  id="partner_1_name"
+                  className="input input-blue"
+                  value={formSettings.partner_1_name}
+                  onChange={(e) =>
+                    setFormSettings((s) => ({ ...s, partner_1_name: e.target.value }))
+                  }
                 />
               </div>
-
               <div>
-                <label className="field-label" htmlFor="csv_import_mode">
-                  Import Mode
+                <label className="field-label" htmlFor="partner_2_name">
+                  Partner 2 Name
+                </label>
+                <input
+                  id="partner_2_name"
+                  className="input input-blue"
+                  value={formSettings.partner_2_name}
+                  onChange={(e) =>
+                    setFormSettings((s) => ({ ...s, partner_2_name: e.target.value }))
+                  }
+                />
+              </div>
+            </div>
+
+            <div className="input-row">
+              <div>
+                <label className="field-label" htmlFor="photo_ttl_hours">
+                  Photo Display Duration (hours)
+                </label>
+                <input
+                  id="photo_ttl_hours"
+                  type="number"
+                  min={1}
+                  max={168}
+                  className="input input-blue"
+                  value={formSettings.photo_ttl_hours}
+                  onChange={(e) =>
+                    setFormSettings((s) => ({ ...s, photo_ttl_hours: e.target.value }))
+                  }
+                />
+              </div>
+              <div>
+                <label className="field-label" htmlFor="games_enabled">
+                  Show Games Tab
                 </label>
                 <select
-                  id="csv_import_mode"
-                  className="select"
-                  value={csvMode}
-                  onChange={(e) => setCsvMode(e.target.value as CsvImportMode)}
+                  id="games_enabled"
+                  className="select input-blue"
+                  value={formSettings.games_enabled}
+                  onChange={(e) =>
+                    setFormSettings((s) => ({ ...s, games_enabled: e.target.value }))
+                  }
                 >
-                  <option value="replace">Replace existing rows (clean restore)</option>
-                  <option value="merge">Merge / update existing rows</option>
+                  <option value="true">Visible</option>
+                  <option value="false">Hidden</option>
                 </select>
               </div>
             </div>
 
             <div>
-              <button
-                type="submit"
-                className="btn btn-dark"
-                disabled={!csvFile || importingCsv}
-              >
-                <Upload size={16} />
-                {importingCsv ? 'Importing CSV...' : 'Upload & Import CSV'}
+              <button type="submit" className="btn btn-add-pink" disabled={savingSettings}>
+                <Save size={16} />
+                {savingSettings ? 'Saving...' : 'Save Settings'}
               </button>
             </div>
           </form>
-        </div>
-      )}
+        )}
+
+        {tab === 'photos' && (
+          <div>
+            {photos.length === 0 ? (
+              <div className="empty-banner empty-banner-blue">
+                <span>No photos have been uploaded yet.</span>
+              </div>
+            ) : (
+              <div className="photo-grid">
+                {photos.map((photo) => (
+                  <article key={photo.id} className="photo-card">
+                    <div className="photo-thumb-btn" style={{ cursor: 'default' }}>
+                      <img
+                        src={photo.image_url}
+                        alt={photo.caption || 'Archived photo'}
+                        className="photo-thumb"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div className="photo-card-body">
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: 6,
+                        }}
+                      >
+                        <span className={`status-badge status-${photo.status}`}>
+                          {photo.status}
+                        </span>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                          {new Date(photo.uploaded_at).toLocaleDateString()}
+                        </span>
+                      </div>
+
+                      {photo.caption && <p className="photo-caption">{photo.caption}</p>}
+                      {photo.uploaded_by && (
+                        <span className="author-tag" style={{ alignSelf: 'flex-start' }}>
+                          {photo.uploaded_by}
+                        </span>
+                      )}
+
+                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
+                        <button
+                          type="button"
+                          className="btn btn-soft btn-sm"
+                          onClick={() => handleExtendPhoto(photo.id)}
+                          title="Show on today's feed for another 24 hours"
+                        >
+                          <RotateCcw size={13} /> Resurface
+                        </button>
+                        {photo.status === 'active' && (
+                          <button
+                            type="button"
+                            className="btn btn-soft btn-sm"
+                            onClick={() => handleArchivePhoto(photo.id)}
+                          >
+                            <Archive size={13} /> Archive
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="btn btn-danger-soft btn-sm"
+                          onClick={() => handleDeletePhoto(photo.id)}
+                        >
+                          <Trash2 size={13} /> Delete
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {tab === 'data' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div className="admin-subcard">
+              <h3 style={{ fontSize: '1.02rem', color: 'var(--blue-text)' }}>
+                Export Database Backups
+              </h3>
+              <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-muted)' }}>
+                Export all SQLite tables (settings, wishlist items, photo metadata, and game scores)
+                as a CSV or JSON file, or tidy up completed wishlist items.
+              </p>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <a
+                  href="/api/admin/export/csv"
+                  className="btn btn-blue"
+                  style={{ textDecoration: 'none' }}
+                >
+                  <FileSpreadsheet size={16} /> Download CSV Backup
+                </a>
+                <a
+                  href="/api/admin/export"
+                  className="btn btn-soft"
+                  style={{ textDecoration: 'none' }}
+                >
+                  <Download size={16} /> Download JSON Backup
+                </a>
+                <button type="button" className="btn btn-danger-soft" onClick={handleClearBought}>
+                  <Trash2 size={16} /> Clear Bought Wishlist Items
+                </button>
+              </div>
+            </div>
+
+            <form className="admin-subcard" onSubmit={handleImportCsv}>
+              <h3 style={{ fontSize: '1.02rem', color: 'var(--blue-text)' }}>
+                Restore / Upload CSV into SQLite
+              </h3>
+              <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-muted)' }}>
+                Upload a previously exported <code>.csv</code> backup (or a single-table CSV) to
+                populate SQLite. Note: CSV files store database rows only, not raw image files in{' '}
+                <code>data/uploads/</code>.
+              </p>
+
+              <div className="input-row">
+                <div>
+                  <label className="field-label" htmlFor="csv_backup_file">
+                    CSV File
+                  </label>
+                  <input
+                    ref={csvInputRef}
+                    id="csv_backup_file"
+                    type="file"
+                    accept=".csv,text/csv"
+                    className="input input-blue"
+                    onChange={(e) => setCsvFile(e.target.files?.[0] ?? null)}
+                  />
+                </div>
+
+                <div>
+                  <label className="field-label" htmlFor="csv_import_mode">
+                    Import Mode
+                  </label>
+                  <select
+                    id="csv_import_mode"
+                    className="select input-blue"
+                    value={csvMode}
+                    onChange={(e) => setCsvMode(e.target.value as CsvImportMode)}
+                  >
+                    <option value="replace">Replace existing rows (clean restore)</option>
+                    <option value="merge">Merge / update existing rows</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <button
+                  type="submit"
+                  className="btn btn-add-pink"
+                  disabled={!csvFile || importingCsv}
+                >
+                  <Upload size={16} />
+                  {importingCsv ? 'Importing CSV...' : 'Upload & Import CSV'}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

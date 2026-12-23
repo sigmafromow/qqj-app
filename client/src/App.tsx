@@ -1,8 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Gamepad2, Home, LogOut, Settings } from 'lucide-react';
+import { Gamepad2, Home, Lock, Settings } from 'lucide-react';
 import { api } from './api';
 import { AdminPanel } from './components/AdminPanel';
 import { GamesSection } from './components/GamesSection';
+import {
+  CloudFooterBanner,
+  FloatingCloudSvg,
+  FloatingMarginDecor,
+  FlowingBowSvg,
+  HeaderCloudWave,
+  PastelStarSvg,
+  SparkleSvg,
+} from './components/KawaiiArt';
 import { LoginGate } from './components/LoginGate';
 import { PhotoOfTheDaySection } from './components/PhotoOfTheDaySection';
 import { WishlistSection } from './components/WishlistSection';
@@ -61,7 +70,11 @@ export function App() {
   if (checkingAuth) {
     return (
       <div className="gate-wrap">
-        <div className="empty-state">Loading...</div>
+        <div className="kawaii-card kawaii-card-blue" style={{ maxWidth: 340, width: '100%' }}>
+          <div className="kawaii-card-body" style={{ textAlign: 'center', padding: '28px 20px' }}>
+            Loading our little space...
+          </div>
+        </div>
       </div>
     );
   }
@@ -71,67 +84,101 @@ export function App() {
   }
 
   const showGamesTab = settings.games_enabled !== 'false';
+  const titleText = settings.site_title || 'Our Little Space';
 
   return (
     <div className="app-shell">
-      <header className="topbar">
-        <div className="brand">
-          <h1>{settings.site_title}</h1>
-          {settings.site_subtitle && <p>{settings.site_subtitle}</p>}
+      <header className="sky-header">
+        <div className="sky-header-inner">
+          {/* Top-left floating bow, cloud & stars */}
+          <div className="sky-bow-decor" aria-hidden="true">
+            <FloatingCloudSvg className="sky-mini-cloud-left" />
+            <FlowingBowSvg variant="pink" className="sky-hero-bow" />
+            <PastelStarSvg color="pink" className="sky-bow-star" />
+            <SparkleSvg color="#ffffff" className="sky-bow-sparkle" />
+          </div>
+
+          {/* Top-right navigation pills */}
+          <div className="sky-topbar">
+            <nav className="topbar-actions" aria-label="Main navigation">
+              <button
+                type="button"
+                className={`nav-pill nav-pill-home ${view === 'home' ? 'active' : ''}`}
+                onClick={() => setView('home')}
+              >
+                <Home size={14} strokeWidth={2.3} /> Home
+              </button>
+
+              {showGamesTab && (
+                <button
+                  type="button"
+                  className={`nav-pill nav-pill-sky ${view === 'games' ? 'active' : ''}`}
+                  onClick={() => setView('games')}
+                >
+                  <Gamepad2 size={14} strokeWidth={2.3} /> Games
+                </button>
+              )}
+
+              <button
+                type="button"
+                className={`nav-pill nav-pill-sky ${view === 'admin' ? 'active' : ''}`}
+                onClick={() => setView('admin')}
+              >
+                <Settings size={14} strokeWidth={2.3} /> Admin
+              </button>
+
+              <button
+                type="button"
+                className="nav-pill nav-pill-sky"
+                onClick={handleLogout}
+                title="Lock site"
+              >
+                <Lock size={14} strokeWidth={2.3} /> Lock
+              </button>
+            </nav>
+          </div>
+
+          {/* Centered brand title & subtitle */}
+          <div className="sky-brand">
+            <SparkleSvg color="#ffffff" className="sky-brand-sparkle-left" />
+            <SparkleSvg color="#ffa8cb" className="sky-brand-sparkle-right" />
+            <FloatingCloudSvg className="sky-mini-cloud-right" />
+
+            <h1 className="sky-title" data-text={titleText}>
+              {titleText}
+            </h1>
+            {settings.site_subtitle && <p className="sky-subtitle">{settings.site_subtitle}</p>}
+          </div>
         </div>
 
-        <nav className="topbar-actions" aria-label="Main navigation">
-          <button
-            type="button"
-            className={`nav-pill ${view === 'home' ? 'active' : ''}`}
-            onClick={() => setView('home')}
-          >
-            <Home size={15} /> Home
-          </button>
-
-          {showGamesTab && (
-            <button
-              type="button"
-              className={`nav-pill ${view === 'games' ? 'active-lavender' : ''}`}
-              onClick={() => setView('games')}
-            >
-              <Gamepad2 size={15} /> Games
-            </button>
-          )}
-
-          <button
-            type="button"
-            className={`nav-pill ${view === 'admin' ? 'active-mint' : ''}`}
-            onClick={() => setView('admin')}
-          >
-            <Settings size={15} /> Admin
-          </button>
-
-          <button type="button" className="icon-btn" onClick={handleLogout} title="Lock site">
-            <LogOut size={15} /> Lock
-          </button>
-        </nav>
+        <HeaderCloudWave />
       </header>
 
-      <main>
-        {view === 'home' && (
-          <div className="dashboard-grid">
-            <WishlistSection settings={settings} />
-            <PhotoOfTheDaySection settings={settings} />
-          </div>
-        )}
+      <div className="page-stage">
+        <FloatingMarginDecor />
 
-        {view === 'games' && <GamesSection settings={settings} />}
+        <main className={view === 'home' ? 'main-container' : 'main-container main-container-wide'}>
+          {view === 'home' && (
+            <div className="dashboard-stack">
+              <WishlistSection settings={settings} />
+              <PhotoOfTheDaySection settings={settings} />
+            </div>
+          )}
 
-        {view === 'admin' && (
-          <AdminPanel
-            isAdmin={isAdmin}
-            settings={settings}
-            onAdminAuthChange={setIsAdmin}
-            onSettingsUpdated={setSettings}
-          />
-        )}
-      </main>
+          {view === 'games' && <GamesSection settings={settings} />}
+
+          {view === 'admin' && (
+            <AdminPanel
+              isAdmin={isAdmin}
+              settings={settings}
+              onAdminAuthChange={setIsAdmin}
+              onSettingsUpdated={setSettings}
+            />
+          )}
+        </main>
+      </div>
+
+      <CloudFooterBanner />
     </div>
   );
 }
